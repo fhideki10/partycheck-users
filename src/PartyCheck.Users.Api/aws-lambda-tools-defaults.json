@@ -1,0 +1,15 @@
+{
+  "profile": "partycheck",
+  "region": "us-east-1",
+  "configuration": "Release",
+  "function-runtime": "provided.al2023",
+  "function-memory-size": 512,
+  "function-timeout": 30,
+  "function-handler": "bootstrap",
+  "function-name": "partycheck-users-aot",
+  "function-description": "API de gestão de usuários do PartyCheck (Native AOT)",
+  "msbuild-parameters": "--self-contained true /p:PublishAot=true",
+  "function-architecture": "x86_64",
+  "environment-variables": "ASPNETCORE_ENVIRONMENT=Production",
+  "use-container-for-build": true
+}

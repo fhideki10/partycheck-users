@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<linker>
+  <!-- Preserve tipos necessários para o funcionamento correto do AOT -->
+  
+  <!-- Dapper precisa de reflection para mapear objetos -->
+  <assembly fullname="Dapper">
+    <type fullname="*" />
+  </assembly>
+  
+  <!-- MySqlConnector -->
+  <assembly fullname="MySqlConnector">
+    <type fullname="*" />
+  </assembly>
+  
+  <!-- Modelos da aplicação -->
+  <assembly fullname="PartyCheck.Users.Api">
+    <type fullname="PartyCheck.Users.Api.Models.*" />
+    <type fullname="PartyCheck.Users.Api.DTOs.*" />
+    <type fullname="PartyCheck.Users.Api.Configuration.*" />
+  </assembly>
+  
+  <!-- AWS SDK -->
+  <assembly fullname="AWSSDK.CognitoIdentityProvider">
+    <type fullname="*" />
+  </assembly>
+
+  <assembly fullname="AWSSDK.Core">
+    <type fullname="*" />
+  </assembly>
+
+  <!-- Lambda hosting — InvokeFeatures implementa múltiplas interfaces (IHttpRequestFeature,
+       IHttpConnectionFeature, etc.) usadas via cast em MarshallRequest. Sem preserve,
+       o trimmer AOT remove os membros e causa NullReferenceException. -->
+  <assembly fullname="Amazon.Lambda.AspNetCoreServer">
+    <type fullname="*" />
+  </assembly>
+
+  <assembly fullname="Amazon.Lambda.AspNetCoreServer.Hosting">
+    <type fullname="*" />
+  </assembly>
+
+  <assembly fullname="Amazon.Lambda.RuntimeSupport">
+    <type fullname="*" />
+  </assembly>
+</linker>
+
+

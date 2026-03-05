@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+    <AWSProjectType>Lambda</AWSProjectType>
+    
+    <!-- AOT Configuration para AWS Lambda Custom Runtime (Minimal APIs são AOT-compatíveis) -->
+    <PublishAot>true</PublishAot>
+    <StripSymbols>true</StripSymbols>
+    <TrimMode>link</TrimMode>
+    <SelfContained>true</SelfContained>
+
+    <!-- Nome do executável deve ser 'bootstrap' para Lambda Custom Runtime -->
+    <AssemblyName>bootstrap</AssemblyName>
+    <OutputType>Exe</OutputType>
+    
+    <!-- Otimizações para Lambda -->
+    <EnablePreviewFeatures>true</EnablePreviewFeatures>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    
+    <!-- Habilita interceptors do Dapper.AOT -->
+    <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);Dapper.AOT</InterceptorsPreviewNamespaces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- AWS Lambda -->
+    <PackageReference Include="Amazon.Lambda.AspNetCoreServer.Hosting" Version="1.7.0" />
+    <PackageReference Include="Amazon.Lambda.RuntimeSupport" Version="1.10.0" />
+    <PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="2.4.1" />
+    
+    <!-- AWS Cognito -->
+    <PackageReference Include="AWSSDK.CognitoIdentityProvider" Version="3.7.302.49" />
+    
+    <!-- Database -->
+    <PackageReference Include="Dapper" Version="2.1.35" />
+    <PackageReference Include="Dapper.AOT" Version="1.0.48" />
+    <PackageReference Include="MySqlConnector" Version="2.3.7" />
+    
+    <!-- Authentication -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.8" />
+    
+    <!-- Utilities -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <!-- Configuração para Source Generation (necessário para AOT) -->
+  <ItemGroup>
+    <TrimmerRootDescriptor Include="TrimmerRoots.xml" Condition="Exists('TrimmerRoots.xml')" />
+  </ItemGroup>
+
+</Project>
+

@@ -1,0 +1,130 @@
+{
+	"AWSTemplateFormatVersion": "2010-09-09",
+	"Transform": "AWS::Serverless-2016-10-31",
+	"Description": "PartyCheck Users API - Microserviço de gestão de usuários",
+	"Globals": {
+		"Function": {
+			"Timeout": 30,
+			"MemorySize": 512,
+			"Runtime": "provided.al2023",
+			"Architectures": [
+				"x86_64"
+			],
+			"Environment": {
+				"Variables": {
+					"ASPNETCORE_ENVIRONMENT": "Production"
+				}
+			}
+		}
+	},
+	"Parameters": {
+		"DbHost": {
+			"Type": "String",
+			"Description": "Endpoint do RDS Proxy"
+		},
+		"DbName": {
+			"Type": "String",
+			"Default": "partycheck"
+		},
+		"DbUsername": {
+			"Type": "String"
+		},
+		"DbPassword": {
+			"Type": "String",
+			"NoEcho": true
+		},
+		"CognitoUserPoolId": {
+			"Type": "String"
+		},
+		"CognitoClientId": {
+			"Type": "String"
+		},
+		"CognitoRegion": {
+			"Type": "String",
+			"Default": "us-east-1"
+		}
+	},
+	"Resources": {
+		"UsersApiFunction": {
+			"Type": "AWS::Serverless::Function",
+			"Properties": {
+				"FunctionName": "partycheck-users-api",
+				"Handler": "bootstrap",
+				"CodeUri": "",
+				"Description": "API de gestão de usuários do PartyCheck",
+				"Environment": {
+					"Variables": {
+						"Database__Host": {
+							"Ref": "DbHost"
+						},
+						"Database__Database": {
+							"Ref": "DbName"
+						},
+						"Database__Username": {
+							"Ref": "DbUsername"
+						},
+						"Database__Password": {
+							"Ref": "DbPassword"
+						},
+						"Cognito__UserPoolId": {
+							"Ref": "CognitoUserPoolId"
+						},
+						"Cognito__ClientId": {
+							"Ref": "CognitoClientId"
+						},
+						"Cognito__Region": {
+							"Ref": "CognitoRegion"
+						}
+					}
+				},
+				"Policies": [
+					"AWSLambdaBasicExecutionRole",
+					{
+						"Version": "2012-10-17",
+						"Statement": [
+							{
+								"Effect": "Allow",
+								"Action": [
+									"cognito-idp:AdminCreateUser",
+									"cognito-idp:AdminDeleteUser",
+									"cognito-idp:AdminDisableUser",
+									"cognito-idp:AdminEnableUser",
+									"cognito-idp:AdminAddUserToGroup",
+									"cognito-idp:AdminRemoveUserFromGroup",
+									"cognito-idp:AdminUpdateUserAttributes"
+								],
+								"Resource": {
+									"Fn::Sub": "arn:aws:cognito-idp:${CognitoRegion}:${AWS::AccountId}:userpool/${CognitoUserPoolId}"
+								}
+							}
+						]
+					}
+				],
+				"Events": {
+					"ProxyApiRoot": {
+						"Type": "Api",
+						"Properties": {
+							"Path": "/",
+							"Method": "ANY"
+						}
+					},
+					"ProxyApiGreedy": {
+						"Type": "Api",
+						"Properties": {
+							"Path": "/{proxy+}",
+							"Method": "ANY"
+						}
+					}
+				}
+			}
+		}
+	},
+	"Outputs": {
+		"ApiUrl": {
+			"Description": "URL da API",
+			"Value": {
+				"Fn::Sub": "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+			}
+		}
+	}
+}
